@@ -15,6 +15,7 @@ lives in its own folder with the worksheet, code, results and written answers.
 | [`Agents_Lab/`](Agents_Lab/) | Goal-Based Agents | [`agents_lab.pdf`](Agents_Lab/agents_lab.pdf) |
 | [`Neural_Models_Lab/`](Neural_Models_Lab/) | Neural Models: Learning, Depth, Activations, and Output Layers | [`neur_models_lab_ex.pdf`](Neural_Models_Lab/neur_models_lab_ex.pdf) |
 | [`BN_Lab/`](BN_Lab/) | Bayesian Networks and Autoregressive Language Models | [`bn_lab.pdf`](BN_Lab/bn_lab.pdf) |
+| [`RL_Lab/`](RL_Lab/) | Reinforcement Learning and Deep RL | [`RL_lab_2026.pdf`](RL_Lab/RL_lab_2026.pdf) |
 
 Each lab folder contains:
 
