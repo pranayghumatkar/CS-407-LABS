@@ -1,0 +1,255 @@
+======================================================================
+RL LAB - Q-learning, DQN, and two-robot collision avoidance
+Pranay Ghumatkar  |  2024A3PS0328G
+======================================================================
+
+==================================================
+PART I — Tabular Q-learning (single robot)
+==================================================
+
+--- Environment specification ---
+    grid 5x5
+    obstacles : [(0, 2), (1, 2), (3, 2), (4, 2)]
+    start      : (2, 0)
+    goal       : (2, 4)
+    actions    : 5 (Up, Down, Left, Right, Wait)
+    gamma      : 0.95
+    max steps  : 40
+
+--- Environment tests ---
+    (0,0) Up    -> (0,0), r=-1.0, term=False  [OK]
+    (1,1) Right -> (1,1), r=-1.0, term=False  [OK]
+    (2,1) Right -> (2,2), r=-0.1, term=False  [OK]
+    (2,1) Wait  -> (2,1), r=-0.1, term=False  [OK]
+    (2,3) Right -> (2,4), r=10.0, term=True  [OK]
+
+--- Q-learning update tests ---
+    Non-terminal: target=2.9000 (expected 2.9000), Q(0,0)=0.9000  [OK]
+    Terminal:     target=5.0000 (expected 5.0000), Q(0,0)=1.3200  [OK]
+    Truncated:    target=2.9000 (expected 2.9000), Q(0,0)=0.9000  [OK]
+
+--- Training Q-learning (1500 episodes, seed 7) ---
+    Final epsilon         : 0.0500
+    Episodes reaching goal: 1334 / 1500
+    Mean episode return   : 9.6515
+    Total invalid moves   : 2590
+    Saved plots: qlearning_return.png, qlearning_success.png
+
+--- Greedy evaluation (epsilon=0, no learning) ---
+    Goal reached        : True
+    Path length         : 4 steps
+    Invalid moves       : 0
+    Trajectory          : (2,0) -> (2,1) -> (2,2) -> (2,3) -> (2,4)
+
+--- Greedy trajectory on grid ---
+..#..
+..#..
+*****
+..#..
+..#..
+
+--- Random policy (100 episodes, seed 7) ---
+    Successes           : 18 / 100
+    Timeouts            : 82 / 100
+    Mean steps to goal  : 26.94
+    Mean invalid moves  : 9.86
+
+--- Comparison: random vs greedy Q-policy ---
+    Measure                       Random policy   Greedy Q-policy
+    -------------------------------------------------------------
+    Goal reached                        18.00%              True
+    Steps to goal (if succ.)              26.94                 4
+    Timeouts                                 82                 0
+    Invalid moves                          9.86                 0
+
+--- Additional start test: (0, 0) ---
+    Goal reached : True
+    Path length  : 6
+    Path         : (0,0) -> (1,0) -> (2,0) -> (2,1) -> (2,2) -> (2,3) -> (2,4)
+
+==================================================
+PART II — Deep Q-Network (single robot)
+==================================================
+
+--- DQN training complete ---
+    Final epsilon     : 0.0501
+    Success in last 500 steps: 500 / 500
+    Saved plot: dqn_return.png
+
+--- Greedy DQN trajectory ---
+    Goal reached : True
+    Path length  : 4
+    Path         : (2,0) -> (2,1) -> (2,2) -> (2,3) -> (2,4)
+
+--- DQN trajectory on grid ---
+..#..
+..#..
+*****
+..#..
+..#..
+
+--- DQN vs Q-table comparison ---
+    Q-table path length : 4
+    DQN path length     : 4
+    Q-table reached goal: True
+    DQN reached goal    : True
+
+--- DQN loss test (synthetic) ---
+    Targets computed: [6.499345302581787, 5.0, 7.315522193908691]
+    Current Q(s,a)  : [4.386066436767578, 6.481016635894775, 5.706268310546875]
+    MSE loss        : 3.083019
+    (Target network detached: gradients do not flow into target)
+
+==================================================
+PART III — Two robots and collision avoidance
+==================================================
+
+--- Two-robot specification ---
+    Robot A: start (2, 0), goal (2, 4)
+    Robot B: start (2, 4), goal (2, 0)
+    Joint actions: 5^2 = 25
+    State: (posA, posB), encoded as 50-dim one-hot
+
+--- Collision test cases ---
+    A=(2, 1) B=(2, 3) | A:Right B:Left  | -> A=(2, 1) B=(2, 3) r=-10.0 COLLISION  [right A, left B -> should collide (swap)]
+    A=(2, 1) B=(2, 2) | A:Right B:Left  | -> A=(2, 1) B=(2, 2) r=-10.0 COLLISION  [right A, left B -> should collide (same cell)]
+    A=(2, 1) B=(2, 2) | A:Right B:Right | -> A=(2, 2) B=(2, 3) r=0.0 ok  [right A, right B -> A at (2,2), B at (2,3) no collision]
+    A=(2, 1) B=(2, 2) | A:Up    B:Wait  | -> A=(1, 1) B=(2, 2) r=0.0 ok  [up A, wait B -> no collision]
+
+--- Robot at goal test ---
+    A at goal (2,4), B at (2,2) | both right -> A=(2, 4) B=(2, 3) r=0.0 invalidA=False  [A should stay at goal]
+
+--- Training two-robot DQN (60000 steps, seed 7) ---
+    Final epsilon          : 0.0500
+    Success in last 1000 steps: 1000 / 1000
+    Collisions in last 1000   : 1000 / 1000
+
+--- Greedy two-robot trajectory ---
+    Success (both at goals): False
+    Steps                  : 40
+
+--- Two-robot trajectory (positions after each step) ---
+    Step  0: A=(2, 0) .  B=(2, 4) .
+    Step  1: A=(2, 0) .  B=(3, 4) .
+    Step  2: A=(2, 1) .  B=(3, 4) .
+    Step  3: A=(1, 1) .  B=(3, 3) .
+    Step  4: A=(0, 1) .  B=(4, 3) .
+    Step  5: A=(1, 1) .  B=(4, 3) .
+    Step  6: A=(1, 1) .  B=(3, 3) .
+    Step  7: A=(0, 1) .  B=(4, 3) .
+    Step  8: A=(1, 1) .  B=(4, 3) .
+    Step  9: A=(1, 1) .  B=(3, 3) .
+    Step 10: A=(0, 1) .  B=(4, 3) .
+    Step 11: A=(1, 1) .  B=(4, 3) .
+    Step 12: A=(1, 1) .  B=(3, 3) .
+    Step 13: A=(0, 1) .  B=(4, 3) .
+    Step 14: A=(1, 1) .  B=(4, 3) .
+    Step 15: A=(1, 1) .  B=(3, 3) .
+    Step 16: A=(0, 1) .  B=(4, 3) .
+    Step 17: A=(1, 1) .  B=(4, 3) .
+    Step 18: A=(1, 1) .  B=(3, 3) .
+    Step 19: A=(0, 1) .  B=(4, 3) .
+    Step 20: A=(1, 1) .  B=(4, 3) .
+    Step 21: A=(1, 1) .  B=(3, 3) .
+    Step 22: A=(0, 1) .  B=(4, 3) .
+    Step 23: A=(1, 1) .  B=(4, 3) .
+    Step 24: A=(1, 1) .  B=(3, 3) .
+    Step 25: A=(0, 1) .  B=(4, 3) .
+    Step 26: A=(1, 1) .  B=(4, 3) .
+    Step 27: A=(1, 1) .  B=(3, 3) .
+    Step 28: A=(0, 1) .  B=(4, 3) .
+    Step 29: A=(1, 1) .  B=(4, 3) .
+    Step 30: A=(1, 1) .  B=(3, 3) .
+    Step 31: A=(0, 1) .  B=(4, 3) .
+    Step 32: A=(1, 1) .  B=(4, 3) .
+    Step 33: A=(1, 1) .  B=(3, 3) .
+    Step 34: A=(0, 1) .  B=(4, 3) .
+    Step 35: A=(1, 1) .  B=(4, 3) .
+    Step 36: A=(1, 1) .  B=(3, 3) .
+    Step 37: A=(0, 1) .  B=(4, 3) .
+    Step 38: A=(1, 1) .  B=(4, 3) .
+    Step 39: A=(1, 1) .  B=(3, 3) .
+    Step 40: A=(0, 1) .  B=(4, 3) .
+
+--- Two-robot grid visualization ---
+    Step 0:
+      ..#..
+      ..#..
+      A...B
+      ..#..
+      ..#..
+
+    Step 1:
+      ..#..
+      ..#..
+      A...G
+      ..#.B
+      ..#..
+
+    Step 2:
+      ..#..
+      ..#..
+      SA..G
+      ..#.B
+      ..#..
+
+    Step 3:
+      ..#..
+      .A#..
+      S...G
+      ..#B.
+      ..#..
+
+    Step 4:
+      .A#..
+      ..#..
+      S...G
+      ..#..
+      ..#B.
+
+    Step 5:
+      ..#..
+      .A#..
+      S...G
+      ..#..
+      ..#B.
+
+    Step 6:
+      ..#..
+      .A#..
+      S...G
+      ..#B.
+      ..#..
+
+    Step 7:
+      .A#..
+      ..#..
+      S...G
+      ..#..
+      ..#B.
+
+    Step 8:
+      ..#..
+      .A#..
+      S...G
+      ..#..
+      ..#B.
+
+    Step 9:
+      ..#..
+      .A#..
+      S...G
+      ..#B.
+      ..#..
+
+    Step 40:
+      .A#..
+      ..#..
+      S...G
+      ..#..
+      ..#B.
+
+
+======================================================================
+RL LAB complete
+======================================================================
